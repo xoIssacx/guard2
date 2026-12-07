@@ -1,1 +1,38 @@
+const crypto = require('node:crypto');
+const origin = 'https://www.primeguardsecuritynetwork.app';
+const redirect = origin + '/api/auth?action=callback';
+const client = '1577408195062796500';
+const cookie = (name,value,age) => `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
+const read = (req,name) => (req.headers.cookie || '').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
+const sign = (v,key) => crypto.createHmac('sha256',key).update(v).digest('base64url');
+const equal = (a,b) => typeof a==='string' && typeof b==='string' && Buffer.byteLength(a)===Buffer.byteLength(b) && crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
+function seal(data,key){const v=Buffer.from(JSON.stringify(data)).toString('base64url');return v+'.'+sign(v,key);}
+function unseal(raw,key){try{const [v,s,...rest]=raw.split('.');if(rest.length||!equal(s,sign(v,key)))return null;const d=JSON.parse(Buffer.from(v,'base64url'));return d.exp>Date.now()?d:null;}catch{return null;}}
+module.exports = async (req,res) => {
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
+ const action=req.query.action; const key=process.env.SESSION_SECRET; const secret=process.env.DISCORD_CLIENT_SECRET;
+ const go=(path)=>{res.statusCode=303;res.setHeader('Location',path);res.end();};
+ if(!key||key.length<32||!secret){return res.status(503).json({error:'Discord sign-in is not configured.'});}
+ if(action==='logout') {if(req.method!=='POST'||req.headers.origin!==origin)return res.status(403).end();res.setHeader('Set-Cookie',cookie('__Host-pg_session','',0));return go('/');}
+ if(req.method!=='GET')return res.status(405).end();
+ if(action==='me'){const session=unseal(read(req,'__Host-pg_session')||'',key);return res.json({user:session?.user||null});}
+ if(action==='login'){
+  const state=crypto.randomBytes(32).toString('base64url');res.setHeader('Set-Cookie',cookie('__Host-pg_state',seal({state,exp:Date.now()+600000},key),600));
+  return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',scope:'identify',state}));
+ }
+ if(action==='callback'){
+  res.setHeader('Set-Cookie',cookie('__Host-pg_state','',0));
+  const state=unseal(read(req,'__Host-pg_state')||'',key);
+  if(!state||!equal(req.query.state,state.state)||typeof req.query.code!=='string')return go('/?auth=failed');
+  try{
+   const tokenRes=await fetch('https://discord.com/api/v10/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:client,client_secret:secret,grant_type:'authorization_code',code:req.query.code,redirect_uri:redirect}),signal:AbortSignal.timeout(10000)});
+   if(!tokenRes.ok)throw Error('token');const token=await tokenRes.json();
+   const profile=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});
+   if(!profile.ok)throw Error('profile');const u=await profile.json();if(!/^\d{17,20}$/.test(u.id)||typeof u.username!=='string')throw Error('identity');
+   const user={id:u.id,name:u.global_name||u.username,username:u.username,avatar:typeof u.avatar==='string'&&/^(a_)?[a-f0-9]+$/.test(u.avatar)?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:null};
+   res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,exp:Date.now()+28800000},key),28800)]);return go('/');
+  }catch{return go('/?auth=failed');}
+ }
+ return res.status(404).end();
+};
 
