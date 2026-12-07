@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const origin = 'https://www.primeguardsecuritynetwork.app';
 const redirect = origin + '/api/auth?action=callback';
-const client = '1577408195062796500';
+const client = '1578160309338636358';
 const cookie = (name,value,age) => `${name}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${age}`;
 const read = (req,name) => (req.headers.cookie || '').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
 const sign = (v,key) => crypto.createHmac('sha256',key).update(v).digest('base64url');
