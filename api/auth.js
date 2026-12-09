@@ -15,7 +15,7 @@ module.exports = async (req,res) => {
  if(!key||key.length<32||!secret){return res.status(503).json({error:'Discord sign-in is not configured.'});}
  if(action==='logout') {if(req.method!=='POST'||req.headers.origin!==origin)return res.status(403).end();res.setHeader('Set-Cookie',cookie('__Host-pg_session','',0));return go('/');}
  if(req.method!=='GET')return res.status(405).end();
- if(action==='me'){const session=unseal(read(req,'__Host-pg_session')||'',key);return res.json({user:session?.user||null});}
+ if(action==='me'){const session=unseal(read(req,'__Host-pg_session')||'',key);return res.json({user:session?.user||null,manageableGuildCount:Array.isArray(session?.guilds)?session.guilds.length:0});}
  if(action==='login'){
   const state=crypto.randomBytes(32).toString('base64url');res.setHeader('Set-Cookie',cookie('__Host-pg_state',seal({state,exp:Date.now()+600000},key),600));
   return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',scope:'identify guilds',state}));
