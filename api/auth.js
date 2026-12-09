@@ -18,7 +18,7 @@ module.exports = async (req,res) => {
  if(action==='me'){const session=unseal(read(req,'__Host-pg_session')||'',key);return res.json({user:session?.user||null});}
  if(action==='login'){
   const state=crypto.randomBytes(32).toString('base64url');res.setHeader('Set-Cookie',cookie('__Host-pg_state',seal({state,exp:Date.now()+600000},key),600));
-  return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',scope:'identify',state}));
+  return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',scope:'identify guilds',state}));
  }
  if(action==='callback'){
   res.setHeader('Set-Cookie',cookie('__Host-pg_state','',0));
@@ -29,8 +29,9 @@ module.exports = async (req,res) => {
    if(!tokenRes.ok)throw Error('token');const token=await tokenRes.json();
    const profile=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});
    if(!profile.ok)throw Error('profile');const u=await profile.json();if(!/^\d{17,20}$/.test(u.id)||typeof u.username!=='string')throw Error('identity');
+   const gr=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});if(!gr.ok)throw Error('guilds');const list=await gr.json();if(!Array.isArray(list))throw Error('guilds');const guilds=list.filter(g=>g&&typeof g.id==='string'&&/^\d{17,20}$/.test(g.id)&&(g.owner||(BigInt(g.permissions||'0')&40n)!==0n)).map(g=>g.id).slice(0,100);
    const user={id:u.id,name:u.global_name||u.username,username:u.username,avatar:typeof u.avatar==='string'&&/^(a_)?[a-f0-9]+$/.test(u.avatar)?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:null};
-   res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,exp:Date.now()+28800000},key),28800)]);return go('/');
+   res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,guilds,exp:Date.now()+28800000},key),28800)]);return go('/');
   }catch{return go('/?auth=failed');}
  }
  return res.status(404).end();
