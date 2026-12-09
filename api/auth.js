@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const zlib = require('node:zlib');
 const origin = 'https://www.primeguardsecuritynetwork.app';
 const redirect = origin + '/api/auth?action=callback';
 const client = '1578160309338636358';
@@ -6,8 +7,8 @@ const cookie = (name,value,age) => `${name}=${value}; Path=/; HttpOnly; Secure; 
 const read = (req,name) => (req.headers.cookie || '').split(';').map(x=>x.trim()).find(x=>x.startsWith(name+'='))?.slice(name.length+1);
 const sign = (v,key) => crypto.createHmac('sha256',key).update(v).digest('base64url');
 const equal = (a,b) => typeof a==='string' && typeof b==='string' && Buffer.byteLength(a)===Buffer.byteLength(b) && crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));
-function seal(data,key){const v=Buffer.from(JSON.stringify(data)).toString('base64url');return v+'.'+sign(v,key);}
-function unseal(raw,key){try{const [v,s,...rest]=raw.split('.');if(rest.length||!equal(s,sign(v,key)))return null;const d=JSON.parse(Buffer.from(v,'base64url'));return d.exp>Date.now()?d:null;}catch{return null;}}
+function seal(data,key){const json=Buffer.from(JSON.stringify(data));const v=json.length>1400?'z'+zlib.deflateRawSync(json).toString('base64url'):json.toString('base64url');return v+'.'+sign(v,key);}
+function unseal(raw,key){try{const [v,s,...rest]=raw.split('.');if(rest.length||!equal(s,sign(v,key)))return null;const bytes=v.startsWith('z')?zlib.inflateRawSync(Buffer.from(v.slice(1),'base64url'),{maxOutputLength:20000}):Buffer.from(v,'base64url');const d=JSON.parse(bytes.toString('utf8'));return d.exp>Date.now()?d:null;}catch{return null;}}
 module.exports = async (req,res) => {
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  const action=req.query.action; const key=process.env.SESSION_SECRET; const secret=process.env.DISCORD_CLIENT_SECRET;
@@ -29,7 +30,7 @@ module.exports = async (req,res) => {
    if(!tokenRes.ok)throw Error('token');const token=await tokenRes.json();
    const profile=await fetch('https://discord.com/api/v10/users/@me',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});
    if(!profile.ok)throw Error('profile');const u=await profile.json();if(!/^\d{17,20}$/.test(u.id)||typeof u.username!=='string')throw Error('identity');
-   const gr=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});if(!gr.ok)throw Error('guilds');const list=await gr.json();if(!Array.isArray(list))throw Error('guilds');const guilds=list.filter(g=>g&&typeof g.id==='string'&&/^\d{17,20}$/.test(g.id)&&(g.owner||(BigInt(g.permissions||'0')&40n)!==0n)).map(g=>g.id).slice(0,100);
+   const gr=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});if(!gr.ok)throw Error('guilds');const list=await gr.json();if(!Array.isArray(list))throw Error('guilds');const guilds=list.filter(g=>g&&typeof g.id==='string'&&/^\d{17,20}$/.test(g.id)&&(g.owner||(BigInt(g.permissions||'0')&40n)!==0n)).map(g=>g.id);
    const user={id:u.id,name:u.global_name||u.username,username:u.username,avatar:typeof u.avatar==='string'&&/^(a_)?[a-f0-9]+$/.test(u.avatar)?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:null};
    res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,guilds,exp:Date.now()+28800000},key),28800)]);return go('/dashboard.html');
   }catch{return go('/?auth=failed');}
