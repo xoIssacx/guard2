@@ -2,7 +2,7 @@
 const crypto=require('node:crypto');
 const zlib=require('node:zlib');
 const ORIGIN='https://www.primeguardsecuritynetwork.app';
-const REDIRECT=ORIGIN+'/api/roblox?action=callback';
+const REDIRECT=ORIGIN+'/api/roblox-callback';
 const USER_ID=/^[0-9]{17,20}$/;
 function secureEqual(a,b){return typeof a==='string'&&typeof b==='string'&&Buffer.byteLength(a)===Buffer.byteLength(b)&&crypto.timingSafeEqual(Buffer.from(a),Buffer.from(b));}
 function seal(obj,key){const v=Buffer.from(JSON.stringify(obj)).toString('base64url');return v+'.'+crypto.createHmac('sha256',key).update(v).digest('base64url');}
