@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Live status of PrimeGuard Security Network website, Discord sign-in and dashboard services.">
+<meta name="theme-color" content="#070d18">
+<title>Service Status | PrimeGuard Security Network</title>
+<link rel="icon" href="/primeguard.webp">
+<link rel="stylesheet" href="/style.css">
+<style>
+:root{--sbg:#070d18;--sline:#263a53;--stext:#edf4ff;--ssub:#a8bbd4;--scard:#101e31;--ssuccess:#57d9ac;--swarn:#f2c16b;--sbad:#ff7c87}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 75% -10%,#17436565 0%,transparent 48%),var(--sbg);min-height:100vh}header{position:sticky}.status-body{width:min(1040px,92%);margin:0 auto;padding:76px 0 90px}.eyebrow{color:#69cdff;font-size:12px;font-weight:800;letter-spacing:.18em}.intro{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:28px}h1{font-size:clamp(44px,6vw,70px);letter-spacing:-.055em;margin:12px 0 12px;line-height:1.08}.intro p{max-width:620px;line-height:1.65;margin:0;color:var(--ssub)}.refresh{background:#11283e;border:1px solid #355573;border-radius:11px;color:#d9f3ff;font:700 14px system-ui;padding:12px 18px;cursor:pointer;min-width:150px}.refresh:hover{border-color:#77d5ff}.refresh:disabled{opacity:.55;cursor:progress}.hero-status{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:21px;padding:30px;border:1px solid var(--sline);border-radius:18px;background:linear-gradient(120deg,#152b40,#0f1c2d);margin-bottom:25px}.orb{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;font-size:25px;font-weight:900;background:#26463f;color:var(--ssuccess);border:1px solid #498874}.hero-status.warning .orb{background:#4a361e;color:var(--swarn);border-color:#9c7749}.hero-status.down .orb{background:#4e2830;color:var(--sbad);border-color:#a55262}.hero-status.unknown .orb{background:#253447;color:#9fc0dc;border-color:#526983}.status-title{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.025em;margin:0 0 5px;color:#f3f8ff}.status-sub{color:var(--ssub);font-size:14px;margin:0}.section-header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:34px 0 15px}.section-header h2{font-size:23px;letter-spacing:-.03em;margin:0}.section-header small{color:var(--ssub)}.services{display:grid;gap:10px}.service{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:21px 23px;background:var(--scard);border:1px solid var(--sline);border-radius:13px;min-height:95px}.service-name{font-size:16px;font-weight:800;margin-bottom:6px;color:var(--stext)}.service-detail{font-size:13px;color:var(--ssub)}.service-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}.pill{display:inline-flex;align-items:center;gap:8px;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:850;background:#163c36;color:var(--ssuccess);border:1px solid #285f50}.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.pill.disrupted{background:#402730;color:var(--sbad);border-color:#683b47}.pill.unknown{background:#273447;color:#9eb8d4;border-color:#40536a}.response{color:#96abc3;font-size:11px}.details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}.detail-card{border:1px solid var(--sline);border-radius:12px;background:#101c2b;padding:19px}.detail-card strong{display:block;font-size:28px;line-height:1.2;color:#f3f8ff}.detail-card span{display:block;color:var(--ssub);font-size:12px;margin-top:7px}.notice{margin:28px 0 0;padding:19px 21px;border:1px solid #34516c;background:#102338;border-radius:12px;font-size:13px;line-height:1.8;color:#a9c7e5}.notice strong{color:#dceeff}.notice p{margin:6px 0 0}.footerline{color:#89a2bf;font-size:12px;margin-top:24px}.footerline a{color:#75caff;text-decoration:underline}.sr-only{position:absolute;clip:rect(0,0,0,0);height:1px;width:1px;overflow:hidden}@media(max-width:720px){.status-body{padding:46px 0}.hero-status{padding:22px;gap:16px}.orb{width:46px;height:46px}.service{padding:16px;align-items:flex-start;gap:10px}.service-right{align-items:flex-end}.details{grid-template-columns:1fr}.intro{align-items:flex-start}h1{font-size:44px}}
+</style>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links"><a href="/#features">Features</a><a href="/#tickets">Tickets</a><a href="/#plus">Plus</a><a href="/#faq">FAQ</a><a href="/team.html">Meet the Team</a><a href="/dashboard.html">Dashboard</a><a href="/status.html" aria-current="page">Status</a><a class="btn small" href="https://discord.com/oauth2/authorize?client_id=1577408195062796500&amp;permissions=8&amp;integration_type=0&amp;scope=bot+applications.commands">Add to Discord ↗</a></div></nav></header>
+<main class="status-body">
+<div class="intro"><div><div class="eyebrow">PRIMEGUARD / NETWORK OPERATIONS</div><h1>System <em>status.</em></h1><p>Real-time availability checks for PrimeGuard's public services. Updated automatically every minute.</p></div><button class="refresh" id="refresh" type="button">↻ &nbsp; Refresh now</button></div>
+<section class="hero-status unknown" id="hero" role="status" aria-live="polite"><div class="orb" id="statusIcon">…</div><div><h2 class="status-title" id="headline">Checking live services…</h2><p class="status-sub" id="summary">Contacting PrimeGuard's status endpoint.</p></div></section>
+<div class="section-header"><h2>Service health</h2><small id="checkedAt">Last checked: —</small></div>
+<div class="services" id="services" aria-live="polite"><div class="service"><div><div class="service-name">Checking services…</div><div class="service-detail">Establishing current endpoint availability.</div></div></div></div>
+<div class="details"><div class="detail-card"><strong id="healthy">—</strong><span>Healthy checks</span></div><div class="detail-card"><strong id="checked">—</strong><span>Services checked</span></div><div class="detail-card"><strong id="unmonitored">—</strong><span>Not yet monitored</span></div></div>
+<div class="notice"><strong>About these checks</strong><p id="noticeText">The status page checks endpoint availability. A green status does not guarantee that every bot command is working. PrimeGuard's live Discord bot presence requires a separate heartbeat and will show as unmonitored until configured.</p><p>Historical uptime percentages and incident history are not shown because no historical monitoring data has been configured.</p></div>
+<p class="footerline"><a href="/">← Back to PrimeGuard</a> &nbsp;·&nbsp; Refreshes every 60 seconds when this page is open.</p>
+</main>
+<script src="/script.js"></script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const names={operational:'Operational',disrupted:'Disrupted',unknown:'Not monitored'};
+let pending=false;
+function node(tag,klass,value){const el=document.createElement(tag);if(klass)el.className=klass;if(value!==undefined)el.textContent=value;return el;}
+function draw(data){
+ const services=byId('services');services.replaceChildren();
+ for(const s of data.services||[]){
+  const row=node('article','service'),left=node('div'),right=node('div','service-right');
+  left.append(node('div','service-name',s.name),node('div','service-detail',s.detail));
+  right.append(node('span','pill '+s.status,names[s.status]||'Unknown'));
+  if(typeof s.responseMs==='number')right.append(node('span','response',s.responseMs+' ms'));
+  row.append(left,right);services.append(row);
+ }
+ const state=data.status;
+ const copy=state==='operational'?['All monitored services operational','The checks we can perform are currently passing.','✓','']:state==='partial_outage'?['Partial service disruption','One or more monitored services did not pass.','!','warning']:state==='major_outage'?['Monitored services unavailable','All currently monitored services failed their checks.','!','down']:['Service status unavailable','No verified service results are currently available.','?','unknown'];
+ byId('hero').className='hero-status '+copy[3];byId('headline').textContent=copy[0];byId('statusIcon').textContent=copy[2];byId('summary').textContent=copy[1];
+ byId('healthy').textContent=String(data.summary?.healthy??'—');
+ byId('checked').textContent=String(data.summary?.checked??'—');
+ byId('unmonitored').textContent=String(data.summary?.unmonitored??'—');
+ const d=new Date(data.checkedAt);byId('checkedAt').textContent='Last checked: '+(Number.isNaN(d.getTime())?'Unavailable':d.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}));
+ if(typeof data.notice==='string')byId('noticeText').textContent=data.notice;
+}
+async function refresh(){
+ if(pending)return;pending=true;byId('refresh').disabled=true;byId('refresh').textContent='Checking…';
+ try{
+  const r=await fetch('/api/status',{cache:'no-store',headers:{Accept:'application/json'}});
+  if(!r.ok)throw Error('Status endpoint returned '+r.status);
+  const d=await r.json();if(!d||!Array.isArray(d.services))throw Error('Invalid response');
+  draw(d);
+ }catch{
+  byId('hero').className='hero-status unknown';byId('statusIcon').textContent='?';byId('headline').textContent='Unable to fetch status';
+  byId('summary').textContent='The status service is unavailable. Try refreshing.';
+  byId('checkedAt').textContent='Last checked: unavailable';
+  byId('services').replaceChildren(node('div','service', 'Current service status cannot be verified.'));
+ }finally{pending=false;byId('refresh').disabled=false;byId('refresh').textContent='↻   Refresh now';}
+}
+byId('refresh').addEventListener('click',refresh);
+refresh();
+setInterval(()=>{if(!document.hidden)refresh();},60000);
+</script>
+</body></html>
