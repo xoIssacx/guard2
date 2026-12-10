@@ -52,7 +52,10 @@ module.exports=async(req,res)=>{
    return res.json({url:r.url});
   }
   if(current&&['active','trialing','past_due','unpaid','incomplete'].includes(current.status))return fail(409,'This server already has a Stripe subscription. The subscriber can manage billing instead.');
-  const idempotency=crypto.randomBytes(16).toString('hex');
+  const priceRes=await fetch('https://api.stripe.com/v1/prices/'+encodeURIComponent(process.env.STRIPE_PRICE_ID),{headers:{Authorization:'Bearer '+process.env.STRIPE_SECRET_KEY},signal:AbortSignal.timeout(8000)});
+  if(!priceRes.ok)throw Error('Stripe price could not be verified');
+  const price=await priceRes.json();
+  if(!price.active||price.currency!=='usd'||price.unit_amount!==499||price.type!=='recurring'||price.recurring?.interval!=='month'||price.recurring?.interval_count!==1)throw Error('Configured Stripe price is not the USD 4.99 monthly plan');
   const params={mode:'subscription','line_items[0][price]':process.env.STRIPE_PRICE_ID,'line_items[0][quantity]':'1',
    success_url:ORIGIN+'/shop.html?checkout=success',
    cancel_url:ORIGIN+'/shop.html?checkout=cancelled',
