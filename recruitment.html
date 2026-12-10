@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b13"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Private PrimeGuard recruitment application review.">
+<title>Recruitment Control Centre | PrimeGuard</title>
+<link rel="icon" href="/primeguard.webp"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/recruitment.css"></head>
+<body>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links"><a href="/vacancies.html">Vacancies</a><a href="/team.html">Team</a><a href="/dashboard.html">Dashboard</a><a href="/status.html">Status</a></div></nav></header>
+<main class="wrap recruit-main">
+<div class="recruit-head"><div class="recruit-kicker">PRIMEGUARD / PRIVATE ADMINISTRATION</div><h1>Recruitment <em>control centre.</em></h1><p>Review and process applications from prospective PrimeGuard team members. Access is restricted to the configured Discord administrator account.</p></div>
+<div class="recruit-private" id="access" role="status">Checking your administrator access…</div>
+<section id="workspace" hidden>
+<div class="recruit-admin-toolbar">
+<button type="button" class="recruit-tab active" data-filter="pending">Pending <span id="countPending"></span></button>
+<button type="button" class="recruit-tab" data-filter="approved">Approved <span id="countApproved"></span></button>
+<button type="button" class="recruit-tab" data-filter="denied">Denied <span id="countDenied"></span></button>
+<button type="button" class="recruit-tab" data-filter="all">All <span id="countAll"></span></button>
+<button type="button" class="recruit-secondary" id="reload">Refresh</button>
+<input type="search" id="search" class="recruit-search" style="max-width:260px" placeholder="Search roles or applicants…" aria-label="Search applications">
+</div>
+<div class="recruit-admin-layout">
+<section class="recruit-admin-section" aria-labelledby="candidatesTitle"><h2 id="candidatesTitle">Applications</h2><p class="recruit-muted" id="listInfo">Loading applications…</p><div id="candidates" class="recruit-candidate-list"></div><button class="recruit-secondary" type="button" id="more" hidden style="margin-top:16px">Load more</button></section>
+<section class="recruit-admin-section" aria-labelledby="reviewTitle"><h2 id="reviewTitle">Application review</h2><div id="details"><p class="recruit-muted">Select an application to review the applicant's answers and make a decision.</p></div></section>
+</div>
+<p class="recruit-status" role="status" aria-live="polite" id="globalStatus" style="margin-top:18px"></p>
+<div class="recruit-info" style="margin-top:20px">Approving an application records the decision. It does <strong>not</strong> automatically grant a Discord role or contact the applicant. Follow up with candidates through your normal staff process.</div>
+</section>
+<div class="recruit-footer"><a href="/vacancies.html">← Public vacancies</a> · <a href="/">PrimeGuard homepage</a></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const menu=document.querySelector('.menu'),links=document.querySelector('#links');
+menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+let all=[],filter='pending',selected=null,page=0,hasMore=false,busy=false;
+async function api(action,other={}){
+ const r=await fetch('/api/recruitment',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({action,...other})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Recruitment API request failed');
+ return j;
+}
+function element(tag,className,value){const e=document.createElement(tag);if(className)e.className=className;if(value!==undefined)e.textContent=value;return e;}
+function date(s){const d=new Date(s);return Number.isNaN(d.getTime())?'Unknown':d.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});}
+function tag(status){return element('span','recruit-tag '+status,status);}
+function row(label,value){const div=element('div','recruit-answer');div.append(element('strong','',label),element('p','',value||'Not supplied'));return div;}
+function counts(){
+ for(const [k,v] of Object.entries({Pending:'pending',Approved:'approved',Denied:'denied',All:'all'})){
+  const n=v==='all'?all.length:all.filter(a=>a.status===v).length;
+  $('count'+k).textContent='('+n+')';
+ }
+}
+function matches(a){
+ const q=$('search').value.toLowerCase().trim();
+ return (filter==='all'||a.status===filter)&&(!q||(a.discord_name+' '+a.discord_user_id+' '+a.role).toLowerCase().includes(q));
+}
+function showList(){
+ counts();
+ const host=$('candidates');host.replaceChildren();
+ const rows=all.filter(matches);
+ $('listInfo').textContent=rows.length+' matching application(s)'+(hasMore?' (more results available)':'');
+ for(const a of rows){
+  const b=element('button','recruit-candidate'+(selected===a.id?' active':''));
+  b.type='button';
+  b.append(element('strong','',a.discord_name+' — '+a.role),element('small','',date(a.created_at)+' · '+a.discord_user_id),tag(a.status));
+  b.onclick=()=>{selected=a.id;showList();showDetails();};
+  host.append(b);
+ }
+ if(!rows.length)host.append(element('p','recruit-muted','No applications match this filter.'));
+ $('more').hidden=!hasMore;
+}
+function showDetails(){
+ const host=$('details');host.replaceChildren();
+ const a=all.find(x=>x.id===selected);
+ if(!a){host.append(element('p','recruit-muted','Select an application to review.'));return;}
+ const heading=element('h3','',a.discord_name);host.append(heading,tag(a.status));
+ host.append(row('Discord account ID',a.discord_user_id),row('Position',a.role),row('Applied',date(a.created_at)),row('Relevant experience',a.experience),row('Motivation',a.motivation),row('Availability',a.availability),row('Additional details',a.extra));
+ if(a.status!=='pending'){
+  host.append(row('Reviewed',date(a.reviewed_at)),row('Review note',a.review_note));
+  return;
+ }
+ const box=element('div','recruit-review-box');
+ const label=element('label','', 'Review note (optional, up to 500 characters)');
+ label.htmlFor='reviewNote';
+ const note=document.createElement('textarea');note.id='reviewNote';note.maxLength=500;note.placeholder='Internal note explaining your decision';
+ const buttons=element('div','recruit-actions');
+ const approve=element('button','recruit-primary','Approve application');approve.type='button';
+ const deny=element('button','recruit-danger','Deny application');deny.type='button';
+ approve.onclick=()=>review('approved',note.value);deny.onclick=()=>review('denied',note.value);
+ buttons.append(approve,deny);box.append(label,note,buttons);
+ host.append(box);
+}
+async function load(reset=true){
+ if(busy)return;busy=true;$('reload').disabled=true;$('globalStatus').textContent='Loading applications…';
+ try{
+  if(reset){page=0;all=[];selected=null;}
+  const r=await api('list',{page});
+  const seen=new Set(all.map(x=>x.id));
+  for(const a of r.applications||[])if(!seen.has(a.id))all.push(a);
+  hasMore=!!r.hasMore;
+  if(!selected){const first=all.find(a=>a.status==='pending')||all[0];selected=first?.id||null;}
+  showList();showDetails();$('globalStatus').textContent='Applications loaded securely.';
+ }catch(e){$('globalStatus').textContent=e.message||'Failed to load applications';}
+ finally{busy=false;$('reload').disabled=false;}
+}
+async function review(decision,note){
+ if(busy)return;
+ const a=all.find(x=>x.id===selected);
+ if(!a||a.status!=='pending')return;
+ if(!confirm((decision==='approved'?'Approve':'Deny')+' '+a.discord_name+"'s application for "+a.role+'?'))return;
+ busy=true;$('globalStatus').textContent='Saving your decision…';
+ try{
+  await api('review',{id:a.id,decision,note});
+  a.status=decision;a.review_note=note;a.reviewed_at=new Date().toISOString();
+  showList();showDetails();$('globalStatus').textContent='Application '+decision+'. Decision saved.';
+ }catch(e){$('globalStatus').textContent=e.message||'Could not save decision';}
+ finally{busy=false;}
+}
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+ filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));showList();
+}));
+$('search').addEventListener('input',showList);
+$('reload').onclick=()=>load(true);
+$('more').onclick=()=>{page++;load(false);};
+(async()=>{
+ try{
+ const auth=await fetch('/api/auth?action=me',{cache:'no-store'});const data=await auth.json();
+ if(!data.user){$('access').replaceChildren();$('access').append(element('span','','Sign in with Discord using the authorised recruitment account. '));
+ const link=document.createElement('a');link.href='/api/auth?action=login&next=recruitment';link.textContent='Sign in with Discord →';link.style.color='#7bd0ff';$('access').append(link);return;}
+ const access=await api('access');
+ if(!access.configured){$('access').textContent='Administrator access is not configured yet. Set PG_RECRUITMENT_ADMIN_ID in Vercel Production.';return;}
+ if(!access.admin){$('access').textContent='Access denied. This account is not authorised to review applications.';return;}
+ $('access').textContent='Authorised: '+(data.user.name||'PrimeGuard administrator')+'. Private administrator session active.';
+ $('workspace').hidden=false;
+ await load();
+ }catch(e){$('access').textContent='Unable to verify administrator access: '+(e.message||'Unknown error');}
+})();
+</script>
+</body></html>
