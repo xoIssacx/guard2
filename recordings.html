@@ -1,0 +1,74 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Voice Recordings | PrimeGuard</title><link rel="icon" href="/primeguard.webp"><link rel="stylesheet" href="/style.css">
+<style>
+body{background:radial-gradient(circle at 80% 0%,#16457358,transparent 50%),#071020;color:#e9f4ff}
+.library{padding:60px 0 100px;max-width:1050px}.library h1{font-size:clamp(36px,5vw,58px);letter-spacing:-.04em;margin:4px 0 15px}
+.library p{color:#a9bfd6}.lib-panel{background:#0e1b2d;border:1px solid #2b4665;padding:24px;border-radius:16px;margin:20px 0}
+.lib-toolbar{display:flex;gap:14px;flex-wrap:wrap;align-items:end}.lib-toolbar label{display:grid;gap:8px;font-size:13px;font-weight:700;flex:1}
+.lib-toolbar input{width:100%;background:#071425;color:#f1f7ff;border:1px solid #3c617e;padding:12px;border-radius:8px}
+.lib-btn{background:#269bd8;color:white;border:1px solid #59bfff;border-radius:9px;padding:12px 16px;font-weight:800;cursor:pointer}
+.lib-card{background:#10233a;border:1px solid #2d526e;border-radius:12px;padding:18px;margin:12px 0;display:flex;flex-direction:column;gap:10px}
+.lib-card h3{margin:0;font-size:18px}.lib-muted{font-size:12px;color:#9ab4cf}
+.lib-track{display:grid;gap:10px;padding:14px;border:1px solid #3a5b78;border-radius:10px;margin:12px 0}
+.lib-track audio{width:100%;max-width:550px}.lib-track a{color:#80d3ff;text-decoration:underline;font-size:13px}
+.lib-tag{font-size:11px;font-weight:850;text-transform:uppercase;color:#6adfb0}
+#message{color:#85d5ff;min-height:22px}.lib-panel a{color:#77cfff;text-decoration:underline}
+</style></head>
+<body><header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links"><a href="/dashboard.html">Dashboard</a><a href="/vacancies.html">Vacancies</a><a href="/status.html">Status</a></div></nav></header>
+<main class="wrap library"><div class="eyebrow">PRIMEGUARD / CONTROL CENTRE</div><h1>Voice recordings</h1>
+<p>Review and download consent-based Discord voice recordings for servers you manage. Audio is private; listening links are temporary and expire after two minutes.</p>
+<div class="lib-panel"><div id="identity">Checking your Discord login…</div>
+<div class="lib-toolbar" style="margin-top:18px"><label>Discord Server ID<input id="guild" inputmode="numeric" pattern="[0-9]{17,20}" maxlength="20" placeholder="Paste your server ID" aria-label="Discord server ID"></label>
+<button id="load" class="lib-btn" type="button">Show recordings</button></div>
+<p class="lib-muted">For security, you must be a server owner or have Manage Server permission at your most recent Discord login. Enable Discord Developer Mode, right-click the server, then Copy Server ID.</p><p id="message" role="status" aria-live="polite"></p></div>
+<section class="lib-panel"><h2>Recording archive</h2><p class="lib-muted">Each recording can contain one audio track per speaker. Click Review tracks to listen or download.</p><div id="recordings"><p>No server selected.</p></div></section>
+<p><a href="/dashboard.html">← Back to Control Centre</a></p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+function msg(text){$('message').textContent=text;}
+async function api(action,other={}){
+const r=await fetch('/api/recordings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,guild:$('guild').value.trim(),...other}),cache:'no-store'});
+const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Request failed');return data;
+}
+function showDate(value){if(!value)return 'Unknown';const d=new Date(value);return Number.isNaN(d.getTime())?'Unknown':d.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'});}
+async function showTracks(recording,host){
+ host.replaceChildren(el('p','Loading private playback links…','lib-muted'));
+ try{
+  const data=await api('tracks',{id:recording.id});host.replaceChildren();
+  if(!data.tracks.length){host.append(el('p','No audio tracks uploaded for this recording.','lib-muted'));return;}
+  for(const t of data.tracks){
+   const div=el('div',undefined,'lib-track');
+   div.append(el('strong','Speaker Discord ID: '+t.speaker_id),el('span',((Number(t.bytes)||0)/1024/1024).toFixed(2)+' MB · Ogg Opus','lib-muted'));
+   const player=document.createElement('audio');player.controls=true;player.preload='none';player.src=t.url;
+   const link=document.createElement('a');link.href=t.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open / download audio (link expires in 2 minutes)';
+   div.append(player,link);host.append(div);
+  }
+  host.append(el('p','Links expire shortly. Click Review tracks again to refresh them.','lib-muted'));
+ }catch(e){host.replaceChildren(el('p',e.message,'lib-muted'));}
+}
+async function load(){
+ const gid=$('guild').value.trim();
+ if(!/^[0-9]{17,20}$/.test(gid)){msg('Enter a valid Discord server ID.');return;}
+ $('load').disabled=true;msg('Loading secure recording archive…');
+ try{
+ const data=await api('list');const host=$('recordings');host.replaceChildren();
+ if(!data.recordings.length)host.append(el('p','No recordings found for this server.','lib-muted'));
+ for(const r of data.recordings){
+  const card=el('article',undefined,'lib-card');
+  card.append(el('h3','Recording · '+showDate(r.started_at)),el('span','Status: '+r.status,'lib-tag'),
+  el('span','Voice channel: '+r.channel_id+' · Started by: '+r.started_by,'lib-muted'),
+  el('span','Ended: '+showDate(r.ended_at),'lib-muted'));
+  if(r.note)card.append(el('span',r.note,'lib-muted'));
+  if(r.status==='complete'){
+    const button=el('button','Review tracks','lib-btn');button.type='button';
+    const tracks=el('div');button.onclick=()=>showTracks(r,tracks);card.append(button,tracks);
+  }
+  host.append(card);
+ }
+ msg(data.recordings.length+' recordings loaded.');
+ }catch(e){msg(e.message);}finally{$('load').disabled=false;}
+}
+$('load').addEventListener('click',load);
+(async()=>{try{const r=await fetch('/api/auth?action=me',{cache:'no-store'}),d=await r.json();if(!d.user){$('identity').textContent='Sign in with Discord to access the recording library. ';const a=document.createElement('a');a.href='/api/auth?action=login';a.textContent='Sign in →';$('identity').append(a);}else $('identity').textContent='Signed in as '+(d.user.name||d.user.username)+' · authorised server managers only';}catch{$('identity').textContent='Unable to check sign-in status';}})();
+</script></body></html>
