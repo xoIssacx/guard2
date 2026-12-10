@@ -40,8 +40,7 @@ async function save(guild,sub){
  const r=await fetch(base.replace(/\/$/,'')+'/rest/v1/pg_stripe_subscriptions?on_conflict=guild_id',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(data),signal:AbortSignal.timeout(9000)});
  if(!r.ok)throw Error('Subscription database update failed: '+r.status);
 }
-module.exports.config={api:{bodyParser:false}};
-module.exports=async(req,res)=>{
+const handler=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method!=='POST')return res.status(405).end();
  if(!process.env.STRIPE_WEBHOOK_SECRET||!process.env.STRIPE_SECRET_KEY||!process.env.STRIPE_PRICE_ID)return res.status(503).end();
@@ -70,3 +69,5 @@ module.exports=async(req,res)=>{
   return res.status(200).json({received:true});
  }catch(e){console.error('PrimeGuard webhook:',e.message);return res.status(500).json({error:'Unable to process billing event'});}
 };
+handler.config={api:{bodyParser:false}};
+module.exports=handler;
