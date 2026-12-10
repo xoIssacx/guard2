@@ -35,7 +35,7 @@ function getSession(req){
 function config(){
  const url=process.env.PG_SUPABASE_URL,key=process.env.PG_SUPABASE_KEY;
  if(!url||!/^https:\/\//.test(url)||!key)throw Error('Recruitment database is not configured');
- return {url:url.replace(/\/$/,'')+'/rest/v1/pg_recruitment_applications',key};
+ return {url:url.replace(/\/$/,'')+'/rest/v1/pg_recruitment_applications',positionsUrl:url.replace(/\/$/,'')+'/rest/v1/pg_recruitment_positions',key};
 }
 async function query(path='',method='GET',body){
  const {url,key}=config();
@@ -45,11 +45,43 @@ async function query(path='',method='GET',body){
  if(!response.ok)throw Error('Database request failed: '+response.status);
  return {rows:await response.json()};
 }
+
+async function positionsQuery(path='',method='GET',body){
+ const {positionsUrl,key}=config();
+ const r=await fetch(positionsUrl+path,{method,
+   headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json','Content-Type':'application/json',Prefer:'return=representation'},
+   body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(9000)});
+ if(r.status===409)return {conflict:true};
+ if(!r.ok)throw Error('Vacancies database request failed: '+r.status);
+ return {rows:await r.json()};
+}
+const UUID_CHECK=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const WORK_MODES=['Remote','Hybrid','On-site'];
+const EMPLOYMENT_TYPES=['Volunteer','Full-time','Part-time','Contract','Internship'];
+function validatePosition(data){
+ const p={
+  title:clean(data.title,3,100),department:clean(data.department,2,80),
+  work_mode:data.work_mode,employment_type:data.employment_type,
+  location:clean(data.location||'',0,120),summary:clean(data.summary,10,350),
+  description:clean(data.description||'',0,5000),
+  requirements:clean(data.requirements||'',0,3000)
+ };
+ if(Object.values(p).some(x=>x===null)||!WORK_MODES.includes(p.work_mode)||!EMPLOYMENT_TYPES.includes(p.employment_type))return null;
+ if(typeof data.is_open!=='boolean')return null;
+ p.is_open=data.is_open;
+ return p;
+}
 const clean=(value,min,max)=>typeof value==='string'&&value.trim().length>=min&&value.trim().length<=max&&value.length<=max+100?value.trim():null;
 module.exports=async(req,res)=>{
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  const fail=(status,error)=>res.status(status).json({error});
+ if(req.method==='GET'&&req.query.action==='positions'){
+  try{
+   const r=await positionsQuery('?is_open=eq.true&select=id,title,department,work_mode,employment_type,location,summary,description,requirements&order=created_at.asc&limit=100');
+   return res.json({positions:r.rows});
+  }catch(e){console.error('PrimeGuard positions:',e.message);return fail(503,'Vacancies temporarily unavailable.');}
+ }
  if(req.method!=='POST'||req.headers.origin!==ORIGIN)return fail(403,'Forbidden');
  if(!req.headers['content-type']?.startsWith('application/json'))return fail(415,'JSON request required');
  if(Number(req.headers['content-length'])>16000)return fail(413,'Application is too large');
@@ -67,20 +99,54 @@ module.exports=async(req,res)=>{
    return res.json({applications:result.rows});
   }
   if(action==='submit'){
-   const role=typeof data.role==='string'?data.role:'';
-   if(!ROLES.includes(role))return fail(400,'Select one of the listed vacancies.');
+   const positionId=typeof data.positionId==='string'?data.positionId:'';
+   if(!UUID_CHECK.test(positionId))return fail(400,'Select an open vacancy from the list.');
+   const available=await positionsQuery('?id=eq.'+positionId+'&is_open=eq.true&select=id,title&limit=1');
+   const position=available.rows[0];
+   if(!position)return fail(409,'This vacancy is closed or no longer available. Refresh the page.');
    const experience=clean(data.experience,20,1800);
    const motivation=clean(data.motivation,30,1800);
    const availability=clean(data.availability,5,400);
    const extra=clean(data.extra||'',0,800);
    if(experience===null||motivation===null||availability===null||extra===null)return fail(400,'Complete the experience, motivation and availability fields within their length limits.');
    const record={discord_user_id:actor,discord_name:String(session.user.name).slice(0,120),
-    role,experience,motivation,availability,extra,status:'pending'};
+    role:position.title,position_id:position.id,experience,motivation,availability,extra,status:'pending'};
    const result=await query('?select=id,role,status,created_at','POST',record);
-   if(result.conflict)return fail(409,'You have already applied for this role.');
+   if(result.conflict)return fail(409,'You have already applied for this vacancy.');
    return res.status(201).json({application:result.rows[0]});
   }
   if(!admin)return fail(403,'Only the recruitment administrator can access these applications.');
+  if(action==='positionList'){
+   const r=await positionsQuery('?select=id,title,department,work_mode,employment_type,location,summary,description,requirements,is_open,created_at,updated_at&order=created_at.desc&limit=200');
+   return res.json({positions:r.rows});
+  }
+  if(action==='positionCreate'){
+   const p=validatePosition(data.position||{});
+   if(!p)return fail(400,'Check the job title, department, category and information fields.');
+   const r=await positionsQuery('?select=id,title,is_open','POST',p);
+   return res.status(201).json({position:r.rows[0]});
+  }
+  if(action==='positionUpdate'){
+   if(!UUID_CHECK.test(data.id||''))return fail(400,'Invalid vacancy ID.');
+   const p=validatePosition(data.position||{});
+   if(!p)return fail(400,'Check the job title, department, category and information fields.');
+   const r=await positionsQuery('?id=eq.'+data.id+'&select=id,title,is_open','PATCH',{...p,updated_at:new Date().toISOString()});
+   if(!r.rows.length)return fail(404,'Vacancy not found.');
+   return res.json({position:r.rows[0]});
+  }
+  if(action==='positionToggle'){
+   if(!UUID_CHECK.test(data.id||'')||typeof data.is_open!=='boolean')return fail(400,'Invalid vacancy status.');
+   const r=await positionsQuery('?id=eq.'+data.id+'&select=id,title,is_open','PATCH',
+    {is_open:data.is_open,updated_at:new Date().toISOString()});
+   if(!r.rows.length)return fail(404,'Vacancy not found.');
+   return res.json({position:r.rows[0]});
+  }
+  if(action==='positionDelete'){
+   if(!UUID_CHECK.test(data.id||''))return fail(400,'Invalid vacancy ID.');
+   const r=await positionsQuery('?id=eq.'+data.id+'&select=id,title','DELETE');
+   if(!r.rows.length)return fail(404,'Vacancy not found.');
+   return res.json({deleted:true});
+  }
   if(action==='list'){
    const page=Number.isInteger(data.page)&&data.page>=0&&data.page<=100?data.page:0;
    const result=await query('?select=id,discord_user_id,discord_name,role,experience,motivation,availability,extra,status,created_at,reviewed_at,review_note&order=created_at.desc&limit=100&offset='+(page*100));
