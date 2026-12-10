@@ -1,0 +1,52 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071020">
+<title>Roblox Verification | PrimeGuard</title><link rel="icon" href="/primeguard.webp"><link rel="stylesheet" href="/style.css">
+<style>body{background:radial-gradient(circle at 80% 0%,#17477364,transparent 55%),#070e1a}.rv{padding:62px 0 110px;max-width:1100px}.rv h1{font-size:clamp(42px,6vw,68px);letter-spacing:-.05em;margin:12px 0}.rv p{color:#b0c6dd}.rv-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:18px}.rv-panel{background:linear-gradient(145deg,#14263c,#0c192a);border:1px solid #304968;border-radius:16px;padding:24px;margin:18px 0}.rv-panel h2{margin:0 0 10px}.rv-field{display:grid;gap:7px;margin:13px 0;font-size:13px;color:#c2d9ed;font-weight:700}.rv-field input,.rv-field select{color:#f4faff;background:#091629;border:1px solid #426080;border-radius:9px;padding:11px;width:100%;font:14px system-ui}.rv-field input[type=checkbox]{width:20px}.rv-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.rv-btn{background:#2593d0;color:white;border:1px solid #55bfff;border-radius:9px;padding:11px 15px;font:800 13px system-ui;cursor:pointer}.rv-secondary{background:#142e49}.rv-danger{background:#622d3e;border-color:#a25b71}.rv-list{display:grid;gap:9px;margin:14px 0}.rv-binding{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#0b1b2c;border:1px solid #2d4c6a;border-radius:9px;padding:13px}.rv-binding span{overflow-wrap:anywhere;color:#cee4f8;font-size:12px}.rv-note{background:#152f47;border:1px solid #375d7b;border-radius:10px;padding:13px;font-size:13px}.rv-status{color:#79d4ff;min-height:24px;font-size:13px}.rv-tags{display:flex;gap:8px;flex-wrap:wrap}.rv-tags span{background:#173955;border:1px solid #375a7d;padding:7px 11px;border-radius:99px;font-size:12px}@media(max-width:790px){.rv-grid{grid-template-columns:1fr}}</style></head><body>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links"><a href="/">Home</a><a href="/dashboard.html">Dashboard</a><a href="/roblox.html" aria-current="page">Roblox Verification</a></div></nav></header>
+<main class="wrap rv"><span style="color:#69cfff;font-size:12px;font-weight:900;letter-spacing:.15em">PRIMEGUARD / ROBLOX INTEGRATION</span><h1>Roblox <span style="color:#69d0ff">verification.</span></h1>
+<p>Connect your Roblox account to Discord using official Roblox OAuth. Participating servers can assign a verified role, update your nickname and match Discord roles to Roblox group ranks.</p>
+<div class="rv-tags"><span>Official OAuth</span><span>Nickname syncing</span><span>Group rank bindings</span><span>Automatic role updates</span></div>
+<div class="rv-grid"><section class="rv-panel"><h2>Your linked account</h2><p id="account">Checking your Discord login…</p><div id="linkState" class="rv-note">Checking Roblox identity…</div><div class="rv-actions"><a class="rv-btn" id="linkBtn" href="/api/roblox?action=login">Verify with Roblox</a><button id="unlink" class="rv-btn rv-danger" type="button" hidden>Unlink Roblox</button></div><p class="rv-status" id="linkMsg" role="status"></p><p style="font-size:12px">Roblox identity is verified directly through Roblox; never give your Roblox password to PrimeGuard.</p></section>
+<section class="rv-panel"><h2>Server verification settings</h2><p>Server owners and members with Manage Server permission can configure verification.</p>
+<label class="rv-field">Discord server ID<input id="guild" inputmode="numeric" maxlength="20" placeholder="Server ID"></label>
+<div class="rv-actions"><button class="rv-btn rv-secondary" id="loadServer">Load server settings</button></div>
+<div id="serverManager" hidden><label class="rv-field"><span><input id="enabled" type="checkbox" checked> Enable Roblox verification</span></label>
+<label class="rv-field"><span><input id="syncNickname" type="checkbox" checked> Automatically set Discord nickname</span></label>
+<label class="rv-field">Nickname format<select id="nicknameFormat"><option value="{roblox_username}">Roblox username</option><option value="{roblox_display}">Roblox display name</option><option value="{roblox_username} | {discord_username}">Roblox | Discord</option></select></label>
+<label class="rv-field">Verified Discord role ID (optional)<input id="verifiedRole" inputmode="numeric" placeholder="Discord role ID"></label><button class="rv-btn" id="saveServer">Save verification settings</button>
+<hr style="border:0;border-top:1px solid #2d4968;margin:26px 0">
+<h2>Group rank → Discord role bindings</h2><p>Grant a Discord role to verified members whose rank falls within the configured range for a Roblox group. Set minimum and maximum to the same number for an exact rank.</p>
+<div id="bindings" class="rv-list"></div>
+<form id="bindForm">
+<label class="rv-field">Roblox group ID<input id="groupId" required pattern="[0-9]{1,20}" placeholder="Roblox group ID"></label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="rv-field">Minimum group rank<input id="minRank" type="number" required min="1" max="255" value="1"></label><label class="rv-field">Maximum group rank<input id="maxRank" type="number" required min="1" max="255" value="255"></label></div>
+<label class="rv-field">Discord role ID<input id="roleId" required pattern="[0-9]{17,20}" placeholder="Discord role ID"></label><button class="rv-btn" type="submit">Add role binding</button></form>
+<p class="rv-note">PrimeGuard can assign roles only below its highest Discord role. Newly verified members are queued for syncing. Rank checks depend on Roblox API availability; automatic updates require the bot worker on Cybrancee.</p></div>
+<p class="rv-status" id="serverMsg" role="status"></p></section></div><p><a href="/dashboard.html">← Back to Dashboard</a></p></main>
+<script>
+'use strict';const $=id=>document.getElementById(id);let signedIn=false,linked=false,loadedGuild='';
+function msg(id,v){$(id).textContent=v;}
+async function request(url,options){const r=await fetch(url,{cache:'no-store',...options});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Request failed');return d;}
+function api(action,extra={}){return request('/api/roblox-config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,guild:$('guild').value.trim(),...extra})});}
+function linkInfo(r){linked=!!r.linked;msg('linkState',linked?'✅ Linked to Roblox user @'+r.account.username+' (ID: '+r.account.roblox_id+')':'No Roblox account linked yet.');$('linkBtn').textContent=linked?'Switch Roblox account':'Verify with Roblox';$('unlink').hidden=!linked;}
+async function loadLinks(){try{const status=await request('/api/roblox?action=status');linkInfo(status);}catch(e){msg('linkState',e.message);}}
+$('unlink').addEventListener('click',async()=>{if(!confirm('Unlink your Roblox identity? Servers will remove PrimeGuard-managed verification roles on their next sync.'))return;try{await request('/api/roblox?action=unlink',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});await loadLinks();msg('linkMsg','Account unlinked.');}catch(e){msg('linkMsg',e.message);}});
+function field(id,value){$(id).value=value??'';}
+async function refresh(){
+ const d=await api('get');loadedGuild=$('guild').value.trim();const c=d.config||{};
+ $('serverManager').hidden=false;$('enabled').checked=c.enabled??true;$('syncNickname').checked=c.sync_nickname??true;
+ field('nicknameFormat',c.nickname_format||'{roblox_username}');field('verifiedRole',c.verified_role_id||'');
+ const host=$('bindings');host.replaceChildren();
+ if(!d.bindings.length){const p=document.createElement('p');p.textContent='No group rank bindings set yet.';host.append(p);}
+ for(const b of d.bindings){
+ const row=document.createElement('div');row.className='rv-binding';const desc=document.createElement('span');
+ desc.textContent='Group '+b.roblox_group_id+' · Rank '+b.min_rank+'–'+b.max_rank+' → Discord role '+b.discord_role_id;
+ const button=document.createElement('button');button.type='button';button.className='rv-btn rv-danger';button.textContent='Remove';
+ button.onclick=async()=>{if(!confirm('Remove this binding?'))return;try{await api('unbind',{id:b.id});await refresh();}catch(e){msg('serverMsg',e.message);}};
+ row.append(desc,button);host.append(row);
+ }
+}
+$('loadServer').onclick=async()=>{try{await refresh();msg('serverMsg','Server settings loaded.');}catch(e){msg('serverMsg',e.message);$('serverManager').hidden=true;}};
+$('saveServer').onclick=async()=>{try{if(loadedGuild!==$('guild').value.trim())throw Error('Load the selected server first');await api('save',{config:{enabled:$('enabled').checked,sync_nickname:$('syncNickname').checked,nickname_format:$('nicknameFormat').value,verified_role_id:$('verifiedRole').value.trim()||null}});msg('serverMsg','Settings saved.');}catch(e){msg('serverMsg',e.message);}};
+$('bindForm').onsubmit=async e=>{e.preventDefault();try{if(loadedGuild!==$('guild').value.trim())throw Error('Load the selected server first');await api('bind',{groupId:$('groupId').value.trim(),minRank:Number($('minRank').value),maxRank:Number($('maxRank').value),roleId:$('roleId').value.trim()});$('bindForm').reset();await refresh();msg('serverMsg','Role binding saved.');}catch(e){msg('serverMsg',e.message);}};
+(async()=>{try{const a=await request('/api/auth?action=me');signedIn=!!a.user;msg('account',signedIn?'Signed in as '+a.user.name:'Sign in with Discord before linking your Roblox account.');if(!signedIn){$('linkBtn').href='/api/auth?action=login&next=roblox';$('linkBtn').textContent='Sign in with Discord';return;}await loadLinks();const result=new URL(location.href).searchParams.get('result');if(result)msg('linkMsg',({linked:'Roblox identity linked. Sync queued.', 'linked-sync-pending':'Linked, but sync is pending bot configuration.','in-use':'That Roblox identity is linked to another Discord account.','invalid':'Verification expired or was cancelled.',error:'Unable to complete Roblox verification.'})[result]||'');}catch(e){msg('account',e.message);}})();
+</script></body></html>
