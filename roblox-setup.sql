@@ -42,3 +42,15 @@ alter table public.pg_roblox_role_bindings enable row level security;
 alter table public.pg_roblox_sync_jobs enable row level security;
 revoke all on public.pg_roblox_links,public.pg_roblox_guild_configs,public.pg_roblox_role_bindings,public.pg_roblox_sync_jobs from public,anon,authenticated;
 grant select,insert,update,delete on public.pg_roblox_links,public.pg_roblox_guild_configs,public.pg_roblox_role_bindings,public.pg_roblox_sync_jobs to service_role;
+
+-- Track only roles that PrimeGuard itself added, so we never remove unrelated manually assigned roles.
+create table if not exists public.pg_roblox_managed_roles (
+ guild_id text not null check(guild_id ~ '^[0-9]{17,20}$'),
+ discord_user_id text not null check(discord_user_id ~ '^[0-9]{17,20}$'),
+ discord_role_id text not null check(discord_role_id ~ '^[0-9]{17,20}$'),
+ created_at timestamptz not null default now(),
+ primary key(guild_id,discord_user_id,discord_role_id)
+);
+alter table public.pg_roblox_managed_roles enable row level security;
+revoke all on public.pg_roblox_managed_roles from public,anon,authenticated;
+grant select,insert,update,delete on public.pg_roblox_managed_roles to service_role;
