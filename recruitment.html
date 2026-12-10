@@ -10,6 +10,34 @@
 <div class="recruit-head"><div class="recruit-kicker">PRIMEGUARD / PRIVATE ADMINISTRATION</div><h1>Recruitment <em>control centre.</em></h1><p>Review and process applications from prospective PrimeGuard team members. Access is restricted to the configured Discord administrator account.</p></div>
 <div class="recruit-private" id="access" role="status">Checking your administrator access…</div>
 <section id="workspace" hidden>
+<section id="positionManager" class="recruit-section" hidden aria-labelledby="positionHeading">
+ <div class="recruit-kicker">VACANCY MANAGEMENT</div>
+ <div class="recruit-admin-toolbar" style="justify-content:space-between">
+  <div><h2 id="positionHeading" style="margin:0">Manage open positions</h2><p class="recruit-muted" id="positionCount">Loading positions…</p></div>
+  <div class="recruit-actions"><button id="positionNew" class="recruit-primary" type="button">+ New position</button><button id="positionsRefresh" class="recruit-secondary" type="button">Refresh</button></div>
+ </div>
+ <div class="recruit-position-layout">
+  <div class="recruit-admin-section"><h3>Current listings</h3><p class="recruit-muted">Close a listing to stop applications without deleting it. Deleting a listing retains applications already submitted.</p><div id="positionsList" class="recruit-position-list"></div></div>
+  <div class="recruit-admin-section">
+   <h3 id="editorTitle">Create a new vacancy</h3>
+   <form id="positionForm" class="recruit-position-form">
+    <div class="recruit-field"><label for="jobTitle">Position title</label><input id="jobTitle" required minlength="3" maxlength="100" placeholder="e.g. Senior Security Agent"></div>
+    <div class="recruit-field"><label for="jobDepartment">Department</label><input id="jobDepartment" required minlength="2" maxlength="80" placeholder="e.g. Security"></div>
+    <div class="recruit-position-pair">
+     <div class="recruit-field"><label for="jobMode">Work arrangement</label><select id="jobMode"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+     <div class="recruit-field"><label for="jobType">Position category</label><select id="jobType"><option>Volunteer</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Internship</option></select></div>
+    </div>
+    <div class="recruit-field"><label for="jobLocation">Location (optional)</label><input id="jobLocation" maxlength="120" placeholder="e.g. Worldwide / UK"></div>
+    <div class="recruit-field"><label for="jobSummary">Short summary</label><textarea id="jobSummary" required minlength="10" maxlength="350" rows="3" placeholder="Shown on vacancy cards"></textarea></div>
+    <div class="recruit-field"><label for="jobDescription">Job description and responsibilities</label><textarea id="jobDescription" maxlength="5000" rows="5" placeholder="Describe day-to-day responsibilities and the team"></textarea></div>
+    <div class="recruit-field"><label for="jobRequirements">Requirements and qualifications</label><textarea id="jobRequirements" maxlength="3000" rows="4" placeholder="List skills, experience, and other requirements"></textarea></div>
+    <label class="recruit-checkbox"><input type="checkbox" id="jobOpen" checked> Accept applications for this role</label>
+    <div class="recruit-actions"><button id="positionSave" class="recruit-primary" type="submit">Create vacancy</button><button id="positionReset" class="recruit-secondary" type="button" onclick="document.getElementById('positionNew').click()">Clear fields</button></div>
+   </form>
+  </div>
+ </div>
+ <p class="recruit-status" id="positionsMessage" role="status" aria-live="polite"></p>
+</section>
 <div class="recruit-admin-toolbar">
 <button type="button" class="recruit-tab active" data-filter="pending">Pending <span id="countPending"></span></button>
 <button type="button" class="recruit-tab" data-filter="approved">Approved <span id="countApproved"></span></button>
@@ -135,4 +163,5 @@ $('more').onclick=()=>{page++;load(false);};
  }catch(e){$('access').textContent='Unable to verify administrator access: '+(e.message||'Unknown error');}
 })();
 </script>
+<script src="/recruitment-positions.js" defer></script>
 </body></html>
