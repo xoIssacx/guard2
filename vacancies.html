@@ -12,22 +12,13 @@
 <main class="wrap recruit-main">
 <section class="recruit-head"><div class="recruit-kicker">PRIMEGUARD / BUILD THE NETWORK</div><h1>Join the <em>team.</em></h1>
 <p>Help strengthen security, support communities and shape the future of PrimeGuard Security Network. Browse our current team vacancies and apply with your Discord account.</p>
-<div class="recruit-bands"><span class="recruit-band">7 available positions</span><span class="recruit-band">4 departments</span><span class="recruit-band">Discord account required</span></div></section>
-<section aria-labelledby="positions-title"><h2 id="positions-title">Open positions</h2><p class="recruit-muted">Select a role to complete your application below.</p><div class="recruit-grid" id="roleGrid">
-<article class="recruit-card"><span class="dept">Internal Affairs</span><h2>Director of Internal Affairs</h2><p>Lead the Internal Affairs department and its accountability and professional-standards work.</p><button data-role="Director of Internal Affairs">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Human Resources</span><h2>Deputy Director of Human Resources</h2><p>Support HR leadership with recruitment, staff development and team operations.</p><button data-role="Deputy Director of Human Resources">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Investigations</span><h2>Deputy Director of Investigations</h2><p>Assist with investigations coordination, case review and departmental leadership.</p><button data-role="Deputy Director of Investigations">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Human Resources</span><h2>Junior Human Resources Officer</h2><p>Support staff onboarding, recruitment and day-to-day HR administration.</p><button data-role="Junior Human Resources Officer">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Security</span><h2>Director of Security</h2><p>Lead the Security department's community protection and security operations.</p><button data-role="Director of Security">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Security</span><h2>Junior Security Agent</h2><p>Assist the Security team with monitoring, reporting and community safety.</p><button data-role="Junior Security Agent">Apply for this role</button></article>
-<article class="recruit-card"><span class="dept">Investigations</span><h2>Junior Investigations Officer</h2><p>Support investigative casework, incident records and evidence review.</p><button data-role="Junior Investigations Officer">Apply for this role</button></article>
-</div></section>
+<div class="recruit-bands"><span class="recruit-band"><span id="vacancyCount">Checking positions…</span></span><span class="recruit-band">4 departments</span><span class="recruit-band">Discord account required</span></div></section>
+<section aria-labelledby="positions-title"><h2 id="positions-title">Open positions</h2><p class="recruit-muted"><span id="vacancyLoadStatus">Loading available positions…</span></p><div class="recruit-grid" id="roleGrid"><p class="recruit-muted">Loading current vacancies…</p></div></section>
 <section id="apply" class="recruit-section" aria-labelledby="apply-title">
 <div class="recruit-kicker">APPLICATION PORTAL</div><h2 id="apply-title">Submit your application</h2><p>Applications are linked to your Discord account and reviewed privately by PrimeGuard leadership. You can apply once for each advertised role.</p>
 <div class="recruit-info" id="account">Checking your Discord sign-in…</div>
 <form id="applicationForm" class="recruit-form" autocomplete="on">
-<div class="recruit-field wide"><label for="role">Position applying for</label><select id="role" required><option value="">Select a vacancy</option>
-<option>Director of Internal Affairs</option><option>Deputy Director of Human Resources</option><option>Deputy Director of Investigations</option><option>Junior Human Resources Officer</option><option>Director of Security</option><option>Junior Security Agent</option><option>Junior Investigations Officer</option></select></div>
+<div class="recruit-field wide"><label for="role">Position applying for</label><select id="role" required><option value="">Loading vacancies…</option></select></div>
 <div class="recruit-field wide"><label for="experience">Relevant experience</label><textarea id="experience" required minlength="20" maxlength="1800" placeholder="Tell us about your previous leadership, moderation, HR, security or investigations experience."></textarea><small>20–1800 characters</small></div>
 <div class="recruit-field wide"><label for="motivation">Why do you want this position?</label><textarea id="motivation" required minlength="30" maxlength="1800" placeholder="What would you contribute to PrimeGuard in this role?"></textarea><small>30–1800 characters</small></div>
 <div class="recruit-field wide"><label for="availability">Availability and time zone</label><textarea id="availability" required minlength="5" maxlength="400" rows="2" placeholder="E.g. weekday evenings, UK time"></textarea><small>5–400 characters</small></div>
@@ -68,12 +59,12 @@ async function load(){
   const access=await api('access');$('adminLink').hidden=!access.admin;
  }catch(e){$('account').textContent='Unable to load account or applications. Try refreshing the page.';}
 }
-document.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{$('role').value=button.dataset.role;$('apply').scrollIntoView({behavior:'smooth',block:'start'});$('role').focus({preventScroll:true});}));
+
 $('applicationForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!signedIn){$('submitStatus').textContent='Please sign in first.';return;}
  const btn=$('submitBtn');btn.disabled=true;$('submitStatus').textContent='Submitting your application…';
  try{
- const data={role:$('role').value,experience:$('experience').value,motivation:$('motivation').value,availability:$('availability').value,extra:$('extra').value};
+ const data={positionId:$('role').value,experience:$('experience').value,motivation:$('motivation').value,availability:$('availability').value,extra:$('extra').value};
  await api('submit',data);
  $('submitStatus').textContent='Application submitted! You can track its review status below.';
  $('applicationForm').reset();
@@ -82,4 +73,4 @@ $('applicationForm').addEventListener('submit',async event=>{
  finally{btn.disabled=false;}
 });
 load();
-</script></body></html>
+</script><script src="/vacancies-positions.js" defer></script></body></html>
