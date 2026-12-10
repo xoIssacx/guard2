@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b13"><meta name="description" content="Upgrade your Discord server to PrimeGuard Plus with secure Stripe billing."><title>PrimeGuard Plus Shop | PrimeGuard Security Network</title><link rel="icon" href="/primeguard.webp"><link rel="stylesheet" href="/style.css">
+<style>
+.shop-layout{padding:68px 0 105px;max-width:1120px}.shop-eyebrow{color:#f1c66c;font-size:12px;letter-spacing:.16em;font-weight:850}.shop-intro h1{font-size:clamp(42px,6vw,70px);margin:15px 0}.shop-intro h1 em{color:#f1c66c}.shop-intro p{max-width:660px;font-size:18px}.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:35px}.shop-panel{background:linear-gradient(150deg,#111f32,#0b1422);border:1px solid #2b415b;border-radius:18px;padding:32px;box-shadow:0 16px 46px #03081155}.shop-panel.featured{border-color:#a18546;background:linear-gradient(160deg,#27301f55,#111e31 35%,#0b1422)}.shop-panel h2{font-size:28px;letter-spacing:-.035em}.shop-price{font-size:54px;font-weight:900;letter-spacing:-.055em;line-height:1.1;color:#fff;margin:22px 0}.shop-price small{font-size:16px;letter-spacing:0;color:#a3b6ca;font-weight:500}.shop-features{padding-left:20px;margin:25px 0;line-height:2.1;color:#cfdef0}.shop-features li::marker{color:#5ad0ff}.shop-gold{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(100deg,#e7b65f,#fbe4a5);color:#16120b;border:0;padding:14px 23px;font:800 15px system-ui;border-radius:9px;cursor:pointer;min-height:51px}.shop-gold:disabled{background:#5a6270;color:#d8d8e0;cursor:not-allowed}.shop-note{font-size:12px;color:#a9bacd;margin-top:14px;line-height:1.7}.shop-action{display:grid;gap:14px;margin-top:16px}label{color:#d7e6f4;font-weight:700;font-size:14px}.shop-input{background:#0b1625;border:1px solid #36516c;color:#f3f8ff;border-radius:8px;padding:14px;font:16px system-ui;width:100%;outline:none}.shop-input:focus{border-color:#67c8ff}.shop-info{background:#132640;border:1px solid #315473;color:#cae5fa;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.7}.shop-message{min-height:22px;color:#83cfff;font-size:14px;font-weight:650}.shop-link{color:#69caff;text-decoration:underline}.shop-bottom{margin-top:32px;max-width:900px}.shop-bottom h2{font-size:27px}.shop-bottom details{padding:18px 0;border-bottom:1px solid #2b425a}.shop-bottom summary{cursor:pointer;font-weight:750}.shop-bottom details p{padding-top:12px;font-size:14px}.shop-pill{color:#f2d08b;background:#3b3020;padding:6px 10px;font-weight:800;border-radius:50px;font-size:12px;letter-spacing:.05em}@media(max-width:790px){.shop-grid{grid-template-columns:1fr}.shop-panel{padding:24px}.shop-layout{padding-top:40px}}
+</style></head><body>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links"><a href="/#features">Features</a><a href="/#tickets">Tickets</a><a href="/#plus">Plus</a><a href="/shop.html" aria-current="page">Shop</a><a href="/team.html">Meet the Team</a><a href="/dashboard.html">Dashboard</a><a href="/status.html">Status</a><a class="btn small" href="https://discord.com/oauth2/authorize?client_id=1577408195062796500&amp;permissions=8&amp;integration_type=0&amp;scope=bot+applications.commands">Add to Discord ↗</a></div></nav></header>
+<main class="wrap shop-layout"><section class="shop-intro"><div class="shop-eyebrow">PRIMEGUARD / SECURE CHECKOUT</div><h1>Protect more with <em>Plus.</em></h1><p>Upgrade a Discord server with advanced security and support features. Stripe handles billing securely; your server gets the benefits once the subscription is active.</p></section>
+<div class="shop-grid">
+<section class="shop-panel"><div class="shop-eyebrow">ESSENTIAL PROTECTION</div><h2>PrimeGuard Free</h2><div class="shop-price">$0 <small>/ month</small></div><ul class="shop-features"><li>Core security and moderation</li><li>Anti-Nuke, Anti-Raid and AutoMod</li><li>Up to 5 custom ticket types</li><li>Standard CAPTCHA verification</li><li>Manual server backups</li></ul><a class="btn outline" href="https://discord.com/oauth2/authorize?client_id=1577408195062796500&amp;permissions=8&amp;integration_type=0&amp;scope=bot+applications.commands">Add Free Bot</a></section>
+<section class="shop-panel featured"><span class="shop-pill">PRIMEGUARD PLUS</span><h2>Full server protection</h2><div class="shop-price">$4.99 <small>USD / server / month</small></div><ul class="shop-features"><li>Everything in Free</li><li>Up to 25 custom ticket types</li><li>Ticket merging and live analytics</li><li>Custom CAPTCHA branding</li><li>Automatic backups with custom intervals</li></ul>
+<div class="shop-action">
+<div id="loginArea"><a class="btn outline" href="/api/auth?action=login">Sign in with Discord to purchase</a></div>
+<label for="guildId">Discord server ID</label><input class="shop-input" id="guildId" inputmode="numeric" maxlength="20" placeholder="Paste your server's 17–20 digit ID" autocomplete="off" aria-describedby="guildHint"><div class="shop-note" id="guildHint">Select the server you manage. In Discord, enable Developer Mode and right-click your server → Copy Server ID.</div>
+<button class="shop-gold" id="buyBtn" type="button" disabled>Continue to Stripe Checkout ↗</button>
+<button class="btn outline" id="manageBtn" type="button" disabled>Manage existing Stripe subscription</button>
+<div class="shop-message" id="message" role="status" aria-live="polite"></div></div>
+<div class="shop-info"><strong>Secure, recurring billing.</strong> Your card information stays with Stripe. You can cancel or manage your subscription using the billing portal. Purchases cover the chosen Discord server, not an individual member.</div>
+</section></div>
+<section class="shop-bottom"><h2>Questions about billing?</h2><details><summary>When does Plus activate?</summary><p>Stripe confirms successful billing through a signed webhook. PrimeGuard then reads the updated subscription entitlement. Checkout must be fully configured before purchases are enabled.</p></details><details><summary>How do I cancel?</summary><p>Sign in using the Discord account that made the purchase, enter the same server ID, and select Manage existing Stripe subscription. The Stripe customer portal handles cancellations and payment-method changes.</p></details><details><summary>Do I have to install the bot first?</summary><p>Yes. Add PrimeGuard to your server, make sure you have Manage Server permission, then connect your server ID with this purchase.</p></details><details><summary>Can I subscribe without using Discord?</summary><p>No. A Discord sign-in is required so a subscription is associated with the correct server.</p></details></section>
+</main><footer class="wrap"><strong>PRIMEGUARD SECURITY NETWORK</strong><p>Protecting communities. Strengthening security. Connecting networks.</p><p><a href="/status.html">Service Status</a> · <a href="/team.html">Meet the Team</a></p><small>Independent project. Not affiliated with Discord. Payments processed by Stripe.</small></footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const m=document.querySelector('.menu'),links=document.querySelector('#links');
+m.onclick=()=>{let open=links.classList.toggle('open');m.setAttribute('aria-expanded',String(open));};
+links.querySelectorAll('a').forEach(a=>a.onclick=()=>{links.classList.remove('open');m.setAttribute('aria-expanded','false');});
+let user=null;
+const guild=()=>String($('guildId').value||'').trim();
+function say(s){$('message').textContent=s;}
+function controls(){const ok=user&&/^\d{17,20}$/.test(guild());$('buyBtn').disabled=!ok;$('manageBtn').disabled=!ok;}
+$('guildId').addEventListener('input',controls);
+async function shop(action){
+ controls();
+ if(!user){say('Sign in with Discord first.');return;}
+ if(!/^\d{17,20}$/.test(guild())){say('Enter a valid Discord server ID.');return;}
+ $('buyBtn').disabled=true;$('manageBtn').disabled=true;say(action==='checkout'?'Preparing secure checkout…':'Opening Stripe billing portal…');
+ try{const r=await fetch('/api/shop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,guild:guild()})});
+ const json=await r.json();if(!r.ok)throw Error(json.error||'Billing request failed');
+ if(!/^https:\/\/(?:checkout|billing)\.stripe\.com\//.test(json.url||''))throw Error('Invalid Stripe URL');
+ location.assign(json.url);
+ }catch(e){say(e.message||'Payment services are unavailable');controls();}
+}
+$('buyBtn').onclick=()=>shop('checkout');
+$('manageBtn').onclick=()=>shop('portal');
+(async()=>{try{
+ const r=await fetch('/api/auth?action=me',{cache:'no-store'});if(!r.ok)throw Error('Unable to check Discord account');
+ const data=await r.json();user=data.user||null;if(user){$('loginArea').replaceChildren();const n=document.createElement('div');n.className='shop-info';n.textContent='Signed in as '+(user.name||user.username||'Discord member');$('loginArea').append(n);}
+ const query=new URLSearchParams(location.search);
+ if(query.get('checkout')==='success')say('Stripe checkout returned successfully. Your subscription will activate after the verified webhook is processed. Check your Plus status in Discord.');
+ if(query.get('checkout')==='cancelled')say('Checkout cancelled. No new purchase was completed.');
+ }catch(e){say(e.message);}controls();
+})();
+</script></body></html>
