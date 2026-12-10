@@ -18,7 +18,7 @@ module.exports = async (req,res) => {
  if(req.method!=='GET')return res.status(405).end();
  if(action==='me'){const session=unseal(read(req,'__Host-pg_session')||'',key);return res.json({user:session?.user||null,manageableGuildCount:Array.isArray(session?.guilds)?session.guilds.length:0});}
  if(action==='login'){
-  const state=crypto.randomBytes(32).toString('base64url');res.setHeader('Set-Cookie',cookie('__Host-pg_state',seal({state,next:({shop:'/shop.html',vacancies:'/vacancies.html',recruitment:'/recruitment.html'})[req.query.next]||'/dashboard.html',exp:Date.now()+600000},key),600));
+  const state=crypto.randomBytes(32).toString('base64url');res.setHeader('Set-Cookie',cookie('__Host-pg_state',seal({state,next:({shop:'/shop.html',vacancies:'/vacancies.html',recruitment:'/recruitment.html',roblox:'/roblox.html'})[req.query.next]||'/dashboard.html',exp:Date.now()+600000},key),600));
   return go('https://discord.com/oauth2/authorize?'+new URLSearchParams({client_id:client,redirect_uri:redirect,response_type:'code',scope:'identify guilds',state}));
  }
  if(action==='callback'){
@@ -32,7 +32,7 @@ module.exports = async (req,res) => {
    if(!profile.ok)throw Error('profile');const u=await profile.json();if(!/^\d{17,20}$/.test(u.id)||typeof u.username!=='string')throw Error('identity');
    const gr=await fetch('https://discord.com/api/v10/users/@me/guilds?limit=200',{headers:{Authorization:'Bearer '+token.access_token},signal:AbortSignal.timeout(10000)});if(!gr.ok)throw Error('guilds');const list=await gr.json();if(!Array.isArray(list))throw Error('guilds');const guilds=list.filter(g=>g&&typeof g.id==='string'&&/^\d{17,20}$/.test(g.id)&&(g.owner||(BigInt(g.permissions||'0')&40n)!==0n)).map(g=>g.id);
    const user={id:u.id,name:u.global_name||u.username,username:u.username,avatar:typeof u.avatar==='string'&&/^(a_)?[a-f0-9]+$/.test(u.avatar)?`https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=64`:null};
-   res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,guilds,exp:Date.now()+28800000},key),28800)]);return go(['/shop.html','/vacancies.html','/recruitment.html'].includes(state.next)?state.next:'/dashboard.html');
+   res.setHeader('Set-Cookie',[cookie('__Host-pg_state','',0),cookie('__Host-pg_session',seal({user,guilds,exp:Date.now()+28800000},key),28800)]);return go(['/shop.html','/vacancies.html','/recruitment.html','/roblox.html'].includes(state.next)?state.next:'/dashboard.html');
   }catch{return go('/?auth=failed');}
  }
  return res.status(404).end();
