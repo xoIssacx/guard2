@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-GB">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070b13">
+<meta name="description" content="Apply to join the PrimeGuard Security Network team. Explore leadership and junior officer vacancies.">
+<title>Careers & Vacancies | PrimeGuard Security Network</title>
+<link rel="icon" href="/primeguard.webp"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/recruitment.css"></head>
+<body>
+<header><nav class="wrap"><a class="brand" href="/"><img src="/primeguard.webp" alt=""> PRIMEGUARD<span> SECURITY NETWORK</span></a><button class="menu" aria-expanded="false" aria-controls="links">Menu ☰</button><div id="links">
+<a href="/#features">Features</a><a href="/shop.html">Shop</a><a href="/team.html">Meet the Team</a><a href="/vacancies.html" aria-current="page">Vacancies</a><a href="/dashboard.html">Dashboard</a><a href="/status.html">Status</a>
+<a class="btn small" href="https://discord.com/oauth2/authorize?client_id=1577408195062796500&amp;permissions=8&amp;integration_type=0&amp;scope=bot+applications.commands">Add to Discord ↗</a>
+</div></nav></header>
+<main class="wrap recruit-main">
+<section class="recruit-head"><div class="recruit-kicker">PRIMEGUARD / BUILD THE NETWORK</div><h1>Join the <em>team.</em></h1>
+<p>Help strengthen security, support communities and shape the future of PrimeGuard Security Network. Browse our current volunteer team vacancies and apply with your Discord account.</p>
+<div class="recruit-bands"><span class="recruit-band">7 available positions</span><span class="recruit-band">3 departments</span><span class="recruit-band">Discord account required</span></div></section>
+<section aria-labelledby="positions-title"><h2 id="positions-title">Open positions</h2><p class="recruit-muted">Select a role to complete your application below.</p><div class="recruit-grid" id="roleGrid">
+<article class="recruit-card"><span class="dept">Internal Affairs</span><h2>Director of Internal Affairs</h2><p>Lead the Internal Affairs department and its accountability and professional-standards work.</p><button data-role="Director of Internal Affairs">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Human Resources</span><h2>Deputy Director of Human Resources</h2><p>Support HR leadership with recruitment, staff development and team operations.</p><button data-role="Deputy Director of Human Resources">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Investigations</span><h2>Deputy Director of Investigations</h2><p>Assist with investigations coordination, case review and departmental leadership.</p><button data-role="Deputy Director of Investigations">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Human Resources</span><h2>Junior Human Resources Officer</h2><p>Support staff onboarding, recruitment and day-to-day HR administration.</p><button data-role="Junior Human Resources Officer">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Security</span><h2>Director of Security</h2><p>Lead the Security department's community protection and security operations.</p><button data-role="Director of Security">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Security</span><h2>Junior Security Agent</h2><p>Assist the Security team with monitoring, reporting and community safety.</p><button data-role="Junior Security Agent">Apply for this role</button></article>
+<article class="recruit-card"><span class="dept">Investigations</span><h2>Junior Investigations Officer</h2><p>Support investigative casework, incident records and evidence review.</p><button data-role="Junior Investigations Officer">Apply for this role</button></article>
+</div></section>
+<section id="apply" class="recruit-section" aria-labelledby="apply-title">
+<div class="recruit-kicker">APPLICATION PORTAL</div><h2 id="apply-title">Submit your application</h2><p>Applications are linked to your Discord account and reviewed privately by PrimeGuard leadership. You can apply once for each advertised role.</p>
+<div class="recruit-info" id="account">Checking your Discord sign-in…</div>
+<form id="applicationForm" class="recruit-form" autocomplete="on">
+<div class="recruit-field wide"><label for="role">Position applying for</label><select id="role" required><option value="">Select a vacancy</option>
+<option>Director of Internal Affairs</option><option>Deputy Director of Human Resources</option><option>Deputy Director of Investigations</option><option>Junior Human Resources Officer</option><option>Director of Security</option><option>Junior Security Agent</option><option>Junior Investigations Officer</option></select></div>
+<div class="recruit-field wide"><label for="experience">Relevant experience</label><textarea id="experience" required minlength="20" maxlength="1800" placeholder="Tell us about your previous leadership, moderation, HR, security or investigations experience."></textarea><small>20–1800 characters</small></div>
+<div class="recruit-field wide"><label for="motivation">Why do you want this position?</label><textarea id="motivation" required minlength="30" maxlength="1800" placeholder="What would you contribute to PrimeGuard in this role?"></textarea><small>30–1800 characters</small></div>
+<div class="recruit-field wide"><label for="availability">Availability and time zone</label><textarea id="availability" required minlength="5" maxlength="400" rows="2" placeholder="E.g. weekday evenings, UK time"></textarea><small>5–400 characters</small></div>
+<div class="recruit-field wide"><label for="extra">Anything else? (optional)</label><textarea id="extra" maxlength="800" rows="2" placeholder="Additional information that could help us review your application."></textarea></div>
+<div class="recruit-field wide"><div class="recruit-actions"><button id="submitBtn" type="submit" class="recruit-primary" disabled>Submit application</button><span class="recruit-status" id="submitStatus" role="status" aria-live="polite"></span></div><small>Don't include passwords, private tokens, addresses or other unnecessary sensitive information.</small></div>
+</form></section>
+<section id="myApplications" class="recruit-section" hidden><h2>Your applications</h2><p>See the latest decision for roles you've applied to. Decisions don't automatically assign Discord roles.</p><div id="myList" class="recruit-my"></div></section>
+<div class="recruit-footer"><a href="/">← Back to PrimeGuard</a> · <a href="/team.html">Meet the Team</a><span id="adminLink" hidden> · <a href="/recruitment.html">Recruitment administration</a></span></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const menu=document.querySelector('.menu'),links=document.querySelector('#links');
+menu.addEventListener('click',()=>{const open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));});
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+let signedIn=false;
+async function api(action,options={}){
+ const r=await fetch('/api/recruitment',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({action,...options})});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Service unavailable');return j;
+}
+function showApplications(rows){
+ const list=$('myList');list.replaceChildren();$('myApplications').hidden=false;
+ if(!rows.length){const d=document.createElement('p');d.className='recruit-muted';d.textContent='You have not submitted any applications yet.';list.append(d);return;}
+ for(const a of rows){const row=document.createElement('div');row.className='recruit-my-row';const left=document.createElement('span');left.textContent=a.role+' · '+new Date(a.created_at).toLocaleDateString('en-GB');const status=document.createElement('span');status.className='recruit-tag '+a.status;status.textContent=a.status;row.append(left,status);list.append(row);}
+}
+async function load(){
+ try{
+  const r=await fetch('/api/auth?action=me',{cache:'no-store'});
+  const data=await r.json();signedIn=!!data.user;
+  const area=$('account');area.replaceChildren();
+  if(!signedIn){
+    const p=document.createElement('span');p.textContent='Sign in with Discord before submitting an application. ';
+    const link=document.createElement('a');link.href='/api/auth?action=login&next=vacancies';link.textContent='Sign in with Discord →';link.style.color='#75d0ff';area.append(p,link);return;
+  }
+  area.textContent='Signed in as '+(data.user.name||data.user.username||'Discord member')+'. Your Discord account will be attached to the application.';
+  $('submitBtn').disabled=false;
+  const result=await api('mine');showApplications(result.applications||[]);
+  const access=await api('access');$('adminLink').hidden=!access.admin;
+ }catch(e){$('account').textContent='Unable to load account or applications. Try refreshing the page.';}
+}
+document.querySelectorAll('[data-role]').forEach(button=>button.addEventListener('click',()=>{$('role').value=button.dataset.role;$('apply').scrollIntoView({behavior:'smooth',block:'start'});$('role').focus({preventScroll:true});}));
+$('applicationForm').addEventListener('submit',async event=>{
+ event.preventDefault();if(!signedIn){$('submitStatus').textContent='Please sign in first.';return;}
+ const btn=$('submitBtn');btn.disabled=true;$('submitStatus').textContent='Submitting your application…';
+ try{
+ const data={role:$('role').value,experience:$('experience').value,motivation:$('motivation').value,availability:$('availability').value,extra:$('extra').value};
+ await api('submit',data);
+ $('submitStatus').textContent='Application submitted! You can track its review status below.';
+ $('applicationForm').reset();
+ const result=await api('mine');showApplications(result.applications||[]);
+ }catch(e){$('submitStatus').textContent=e.message||'Unable to submit application';}
+ finally{btn.disabled=false;}
+});
+load();
+</script></body></html>
