@@ -59,3 +59,26 @@ body{background:radial-gradient(circle at 75% -10%,#12467555,transparent 45%),va
 .recruit-footer a{color:#7bd0ff;text-decoration:underline}
 @media(max-width:860px){.recruit-admin-layout{grid-template-columns:1fr}.recruit-candidate-list{max-height:340px}}
 @media(max-width:700px){.recruit-main{padding:42px 0 75px}.recruit-grid,.recruit-form{grid-template-columns:1fr}.recruit-section{padding:20px}.recruit-card{min-height:0}}
+
+/* Dynamic vacancy administration */
+.recruit-job-tags{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.recruit-job-tags .recruit-band{margin:0;padding:5px 9px;font-size:11px}
+.recruit-job-detail{margin:5px 0;border-top:1px solid #28445e;padding-top:10px}
+.recruit-job-detail strong{display:block;color:#81d4ff;font-size:12px;margin-bottom:5px}
+.recruit-job-detail p{white-space:pre-line;color:#c5d7e9;font-size:12px}
+.recruit-position-layout{display:grid;grid-template-columns:minmax(275px,1fr) minmax(350px,1.1fr);gap:17px;align-items:start}
+.recruit-position-list{display:grid;gap:11px;max-height:770px;overflow:auto}
+.position-manage-card{border:1px solid #2f506c;background:#0c1c30;padding:16px;border-radius:11px}
+.position-manage-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.position-manage-head strong{display:block;color:#f2f7ff;font-size:15px}
+.position-manage-head small{display:block;color:#91b5d2;font-size:12px;margin-top:6px}
+.position-manage-card p{font-size:12px;color:#adcadf;margin:11px 0;line-height:1.6}
+.position-actions{gap:7px}
+.position-actions button{font-size:12px;padding:9px 10px}
+.recruit-position-form{display:grid;gap:16px;margin-top:18px}
+.recruit-position-form .recruit-field input,.recruit-position-form .recruit-field textarea,.recruit-position-form .recruit-field select{width:100%;box-sizing:border-box}
+.recruit-position-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.recruit-checkbox{font-size:13px;color:#d5e8f5;display:flex;gap:10px;align-items:center;font-weight:700}
+.recruit-checkbox input{accent-color:#4bbefb;width:18px;height:18px}
+@media(max-width:920px){.recruit-position-layout{grid-template-columns:1fr}.recruit-position-list{max-height:440px}}
+@media(max-width:520px){.recruit-position-pair{grid-template-columns:1fr}}
