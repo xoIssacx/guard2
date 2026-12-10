@@ -24,7 +24,7 @@ html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 75% -10%,
 <div class="notice"><strong>About these checks</strong><p id="noticeText">The status page checks endpoint availability. A green status does not guarantee that every bot command is working. PrimeGuard's live Discord bot presence requires a separate heartbeat and will show as unmonitored until configured.</p><p>Historical uptime percentages and incident history are not shown because no historical monitoring data has been configured.</p></div>
 <p class="footerline"><a href="/">← Back to PrimeGuard</a> &nbsp;·&nbsp; Refreshes every 60 seconds when this page is open.</p>
 </main>
-<script src="/script.js"></script>
+<script>const menu=document.querySelector(".menu"),links=document.querySelector("#links");menu.addEventListener("click",()=>{const open=links.classList.toggle("open");menu.setAttribute("aria-expanded",String(open));});links.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{links.classList.remove("open");menu.setAttribute("aria-expanded","false");}));</script>
 <script>
 'use strict';
 const byId=id=>document.getElementById(id);
