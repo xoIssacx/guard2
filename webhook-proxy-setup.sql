@@ -92,3 +92,17 @@ begin
 end;$$;
 revoke all on function public.pg_webhook_proxy_claim(uuid,text) from public,anon,authenticated;
 grant execute on function public.pg_webhook_proxy_claim(uuid,text) to service_role;
+
+-- Record successful sends without reading or storing message contents.
+create or replace function public.pg_webhook_proxy_mark(p_id uuid,p_status int,p_success boolean)
+returns void language plpgsql security definer set search_path=public
+as $$
+begin
+ update public.pg_webhook_proxies
+ set last_used_at=clock_timestamp(),
+     last_status=p_status,
+     sent_count=sent_count + case when p_success then 1 else 0 end
+ where id=p_id;
+end;$$;
+revoke all on function public.pg_webhook_proxy_mark(uuid,int,boolean) from public,anon,authenticated;
+grant execute on function public.pg_webhook_proxy_mark(uuid,int,boolean) to service_role;
