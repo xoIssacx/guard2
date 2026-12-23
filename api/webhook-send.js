@@ -32,7 +32,7 @@ module.exports=async(req,res)=>{
   const target=decrypt(claim.encrypted_target);
   const r=await fetch(target+'?wait=true',{method:'POST',headers:{'Content-Type':'application/json','User-Agent':'PrimeGuard-Webhook-Proxy/1.0'},body:JSON.stringify(payload),redirect:'error',signal:AbortSignal.timeout(10000)});
   const status=r.status;
-  try{await rest('pg_webhook_proxies?id=eq.'+id,{method:'PATCH',body:{last_used_at:new Date().toISOString(),last_status:status},prefer:'return=minimal'});}catch(e){console.error('Webhook proxy usage update:',e.message);}
+  try{await rest('rpc/pg_webhook_proxy_mark',{method:'POST',body:{p_id:id,p_status:status,p_success:r.ok}});}catch(e){console.error('Webhook proxy usage update:',e.message);}
   if(status===429){res.setHeader('Retry-After',String(Math.max(1,Math.min(60,Number(r.headers.get('retry-after'))||2))));return fail(res,429,'Discord webhook is rate limited');}
   if(status===404)return fail(res,502,'Discord webhook no longer exists; replace or delete this proxy');
   if(!r.ok)return fail(res,502,'Discord rejected the webhook payload ('+status+')');
