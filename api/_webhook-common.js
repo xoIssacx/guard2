@@ -26,9 +26,14 @@ async function rest(path,options={}){
  return data;
 }
 function encryptionKey(){
- const key=Buffer.from(process.env.PG_WEBHOOK_ENCRYPTION_KEY||'','base64');
- if(key.length!==32)throw Error('PG_WEBHOOK_ENCRYPTION_KEY must be 32 random base64-decoded bytes');
- return key;
+ if(process.env.PG_WEBHOOK_ENCRYPTION_KEY){
+  const key=Buffer.from(process.env.PG_WEBHOOK_ENCRYPTION_KEY,'base64');
+  if(key.length!==32)throw Error('PG_WEBHOOK_ENCRYPTION_KEY must be 32 random base64-decoded bytes');
+  return key;
+ }
+ const sessionSecret=process.env.SESSION_SECRET;
+ if(!sessionSecret||sessionSecret.length<32)throw Error('Webhook encryption is not configured');
+ return Buffer.from(crypto.hkdfSync('sha256',Buffer.from(sessionSecret),Buffer.from('PrimeGuard Webhook Proxy'),Buffer.from('discord-webhook-destination-v1'),32));
 }
 function encrypt(value){
  const iv=crypto.randomBytes(12),cipher=crypto.createCipheriv('aes-256-gcm',encryptionKey(),iv);
